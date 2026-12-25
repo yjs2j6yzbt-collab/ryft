@@ -115,7 +115,10 @@ footer .wrap { border-top: 1px solid rgb(28 19 11 / .35); padding-top: 1.4rem; d
 .plan li { padding: .6rem 0; border-top: 1px solid rgb(28 19 11 / .28); }
 .paid li { border-color: rgb(255 255 255 / .3); }
 .plan .button { margin-top: auto; }
-.buy { margin-top: auto; display: flex; flex-wrap: wrap; gap: .8rem; }
+.buying { font-size: 1.35rem; margin: 2.6rem 0 0; }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 2.4rem; margin: 1.1rem 0 1.6rem; padding: 0 0 0 1.3rem; }
+.how li::marker { color: var(--amber); font-weight: 800; }
+.how strong, .how span { display: block; }
 .plan :focus-visible { outline-color: var(--dark); }
 @media (max-width: 900px) {
   .plans { grid-template-columns: minmax(0, 1fr); --slant: 34px; }
@@ -123,7 +126,8 @@ footer .wrap { border-top: 1px solid rgb(28 19 11 / .35); padding-top: 1.4rem; d
   .paid { border-radius: 0 0 14px 14px; margin: calc(var(--slant) * -1 + 12px) 0 0; padding: calc(var(--slant) + 1.6rem) 1.6rem 1.8rem; clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%); }
   .hero, .strike { grid-template-columns: minmax(0, 1fr); }
   .kit { columns: 1; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .steps, .how { grid-template-columns: minmax(0, 1fr); }
+  .steps { gap: 1.6rem; }
   .commands li { grid-template-columns: minmax(0, 1fr); }
   .commands span:last-child { text-align: left; }
 }
@@ -213,7 +217,7 @@ footer .wrap { border-top: 1px solid rgb(28 19 11 / .35); padding-top: 1.4rem; d
       </div>
       <div class="plan paid">
         <h3>Premium</h3>
-        <p id="price">For one server</p>
+        <p>For one server</p>
         <ul>
           <li>Everything in Free</li>
           <li>Up to 100 custom commands</li>
@@ -221,10 +225,16 @@ footer .wrap { border-top: 1px solid rgb(28 19 11 / .35); padding-top: 1.4rem; d
           <li>Answers as plain text or in a colored box</li>
           <li>Choose which role can use each command</li>
         </ul>
-        <div class="buy" id="buy"><a class="button" href="https://discord.gg/WzthECezcS" target="_blank" rel="noopener">Get Premium in our server</a></div>
+        <a class="button" href="https://discord.gg/WzthECezcS" target="_blank" rel="noopener">Join the server to buy</a>
       </div>
     </div>
-    <p class="soft" id="how">To get Premium, join the Ryft server and open a ticket. Staff turn it on for your server.</p>
+    <h3 class="buying">How to buy Premium</h3>
+    <ol class="how">
+      <li><strong>Join the Ryft server</strong><span class="soft">Premium is only sold there, by our staff.</span></li>
+      <li><strong>Open a ticket and pick Premium</strong><span class="soft">Go to the tickets channel, choose Premium in the menu and say which server it's for.</span></li>
+      <li><strong>Staff do the rest with you</strong><span class="soft">They tell you the price and how to pay, then turn Premium on for your server.</span></li>
+    </ol>
+    <p class="soft">Never pay anyone who messages you first. Our staff only take payments inside your ticket.</p>
   </div>
 </section>
 
@@ -426,7 +436,8 @@ const COMMANDS = [
 {"category": "Tickets", "icon": "tickets", "name": "ticket close", "args": "[reason]", "about": "Close the ticket you're in"},
 {"category": "Tickets", "icon": "tickets", "name": "ticket log", "args": "[channel]", "about": "Choose where transcripts of closed tickets go"},
 {"category": "Tickets", "icon": "tickets", "name": "ticket remove", "args": "<member>", "about": "Remove someone from this ticket"},
-{"category": "Tickets", "icon": "tickets", "name": "ticket setup", "args": "<channel> <staff> [staff2] [staff3]", "about": "Post the ticket button and choose who answers"},
+{"category": "Tickets", "icon": "tickets", "name": "ticket setup", "args": "<channel> <staff> [staff2] [staff3]", "about": "Post the ticket menu and choose who answers"},
+{"category": "Tickets", "icon": "tickets", "name": "ticket types", "args": "[types]", "about": "Choose which kinds of tickets members can open"},
 {"category": "Anti-raid", "icon": "antinuke", "name": "antiraid", "args": "", "about": "See the anti-raid setup"},
 {"category": "Anti-raid", "icon": "antinuke", "name": "antiraid action", "args": "<\"kick\"|\"ban\"|\"timeout\">", "about": "Choose what happens to raiders"},
 {"category": "Anti-raid", "icon": "antinuke", "name": "antiraid age", "args": "<minimum>", "about": "Keep out accounts that were just created"},
@@ -450,17 +461,7 @@ const COMMANDS = [
 ]
 ;
 const $ = id => document.getElementById(id);
-// Fill these two in to take payments, for example { price: "$5 a month", cashtag: "$YourTag" }. Empty: people ask in the server.
-const PAY = { price: "", cashtag: "" };
 const make = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-
-if (PAY.price) $("price").textContent = `${PAY.price}, for one server`;
-if (PAY.price && /^\$[A-Za-z][\w-]{0,19}$/.test(PAY.cashtag)) {
-  const pay = make("a", "Pay with Cash App", "button");
-  pay.href = `https://cash.app/${PAY.cashtag}`; pay.target = "_blank"; pay.rel = "noopener";
-  $("buy").prepend(pay);
-  $("how").textContent = `Pay ${PAY.cashtag} on Cash App, then open a ticket in the Ryft server with your receipt and your server's name. Staff turn Premium on by hand, so it can take a little while.`;
-}
 
 $("limits").append(...[["Channels deleted", 3], ["Roles deleted", 3], ["Bans", 4], ["Kicks", 4], ["Webhooks created", 4], ["Channels or roles created", 8]].map(([what, n]) => {
   const row = make("tr"), cell = make("td"); cell.append(make("b", String(n)), "in 60 s"); row.append(make("td", what), cell); return row;
@@ -472,7 +473,7 @@ $("kit").append(...[
   ["antinuke", "Antinuke", "Disarms anyone who starts mass banning or deleting channels and roles."],
   ["link", "Anti-raid", "Removes waves of new accounts, copy-pasted spam and bots nobody approved."],
   ["greetings", "Welcomes and boosts", "Animated welcome messages, and a thank you for every single boost."],
-  ["tickets", "Tickets", "Members open a private channel with your staff. Closing it saves a transcript."],
+  ["tickets", "Tickets", "Members pick a topic from a menu and get a private channel with your staff. Closing it saves a transcript."],
   ["giveaways", "Giveaways", "Members enter with a button. You can ask for a number of invites first."],
   ["voice", "Voice rooms", "Join one channel, get your own. Lock it, limit it or hand it over."],
   ["levels", "Levels", "XP for chatting, up to level 1000. Every level has its own color, and levels can give roles."],
